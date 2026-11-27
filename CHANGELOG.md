@@ -6,6 +6,7 @@ Following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic
 
 ### Changed
 
+- The two RC.5 stand-ins are gone (#7). `StandInAnalysisBackend` is now `StreamedAnalysisBackend`, the streamed base of `CoreAnalysisBackend`: its javadoc no longer says it stands in for core operators, and `DataAnalysisService.backend()` always returns `CoreAnalysisBackend`, which pushes each primitive down through QQQ 4.1 core aggregates according to the capabilities the backend implementation advertises (qqq#1139) and streams bounded primary-key pages only for primitives no aggregate computes. A backend that advertises no capability is no longer routed to a different class; the result is the same. `DataAnalysisPermissions.analyzePermissionName` (a copy of core's effective-base-name logic) is removed: the `analyze` feature is registered with core `TableFeaturePermissionsMetaData` (`DataAnalysisPermissions.ANALYZE_FEATURE`) and core derives the permission name and checks it; tests assert the name core derives. Hosts that called `analyzePermissionName` use `PermissionsHelper.getEffectivePermissionBaseName(...) + ".analyze"`.
 - Reconciled legacy release-branch history with the current Gitea CI while retaining the develop SNAPSHOT revision, so normal RC cuts can merge cleanly.
 
 ### Fixed

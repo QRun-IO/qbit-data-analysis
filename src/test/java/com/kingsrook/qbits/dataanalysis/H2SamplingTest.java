@@ -22,7 +22,7 @@ package com.kingsrook.qbits.dataanalysis;
 
 import java.util.List;
 import com.kingsrook.qbits.dataanalysis.engine.DrillFilters;
-import com.kingsrook.qbits.dataanalysis.engine.StandInAnalysisBackend;
+import com.kingsrook.qbits.dataanalysis.engine.StreamedAnalysisBackend;
 import com.kingsrook.qbits.dataanalysis.result.ColumnProfileRequest;
 import com.kingsrook.qqq.backend.core.model.actions.tables.query.QCriteriaOperator;
 import com.kingsrook.qqq.backend.module.rdbms.model.metadata.RDBMSBackendMetaData;
@@ -67,7 +67,7 @@ class H2SamplingTest extends EngineFixture
       assertThat(((Number) metrics.get("nonNull").getValue()).longValue()).isCloseTo(7500L, within(500L));
       assertThat(metrics.get("nonNull").getFormatted()).startsWith("≈ ");
       assertThat(profile.getNumeric().getHistogram().stream().mapToLong(v -> v.getCount()).sum()).isCloseTo(7500L, within(700L));
-      var exact = new StandInAnalysisBackend(service.getConfigResolver().resolve("orders"));
+      var exact = new StreamedAnalysisBackend(service.getConfigResolver().resolve("orders"));
       assertThat(exact.count("orders", metrics.get("rows").getDrill().getFilter())).isEqualTo(10000);
       for(var value : profile.getTopValues())
       {

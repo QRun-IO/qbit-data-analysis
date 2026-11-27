@@ -59,12 +59,18 @@ import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldType;
 
 /*******************************************************************************
- ** Stand-in until QQQ core DATA-ANALYSIS.md §3 operators ship in an RC; then add
- ** CoreAnalysisBackend that pushes these down. RC.5 estimates use the first
- ** sample_rows rows by primary key, not random sampling. Streamed operations
- ** page by primary key and retain at most max_rows records.
+ ** The streamed layer of the analysis engine. Everything core can aggregate runs
+ ** through core aggregate actions as the current session (grouped counts, ordering,
+ ** limits, COUNT, COUNT_DISTINCT, MIN, MAX, AVG, SUM); {@link CoreAnalysisBackend}
+ ** extends this class and directs each primitive to the backend's advertised
+ ** aggregate capabilities (QQQ 4.1, qqq#1139). What no aggregate computes (variance
+ ** by the exact method, interpolated percentiles, string shapes and lengths, date
+ ** classification, whitespace detection, representative-row drills) streams primary
+ ** key pages through core queries with enforced permissions, retaining at most
+ ** max_rows records. Without native sampling, estimates use the first sample_rows
+ ** rows by primary key, not random sampling.
  *******************************************************************************/
-public class StandInAnalysisBackend implements AnalysisBackend
+public class StreamedAnalysisBackend implements AnalysisBackend
 {
    private static final MathContext MATH = MathContext.DECIMAL128;
    protected final EffectiveConfig config;
@@ -73,7 +79,7 @@ public class StandInAnalysisBackend implements AnalysisBackend
    /*******************************************************************************
     ** Bind one request's detached configuration.
     *******************************************************************************/
-   public StandInAnalysisBackend(EffectiveConfig config)
+   public StreamedAnalysisBackend(EffectiveConfig config)
    {
       this.config = config;
    }
