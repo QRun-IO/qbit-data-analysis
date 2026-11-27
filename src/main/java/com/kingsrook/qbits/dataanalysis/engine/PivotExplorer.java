@@ -493,12 +493,12 @@ public class PivotExplorer
       {
          int index = ((Number) value).intValue();
          BigDecimal[] edges = edges(bins, index);
-         if(StandInAnalysisBackend.isMemory(request.getTableName()) && index <= bins.getCount())
+         if(StreamedAnalysisBackend.isMemory(request.getTableName()) && index <= bins.getCount())
          {
             GroupBy raw = new GroupBy(field.getType(), name);
             List<BigDecimal> members = aggregate(List.of(raw), request.getFilter(), List.of(count), null).stream()
                .map(r -> r.getGroupByValues().get(raw)).filter(Objects::nonNull).map(v -> new BigDecimal(v.toString())).toList();
-            return (new StandInAnalysisBackend(config).numericRange(request.getTableName(), name, members, edges[0], edges[1], index == bins.getCount()));
+            return (new StreamedAnalysisBackend(config).numericRange(request.getTableName(), name, members, edges[0], edges[1], index == bins.getCount()));
          }
          return (index > bins.getCount() ? DrillFilters.condition(name, QCriteriaOperator.GREATER_THAN, bins.getMax())
             : DrillFilters.range(name, edges[0], edges[1], index == bins.getCount()));

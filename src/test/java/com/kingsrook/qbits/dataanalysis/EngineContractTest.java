@@ -30,7 +30,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kingsrook.qbits.dataanalysis.engine.AnalysisBackend;
 import com.kingsrook.qbits.dataanalysis.engine.ColumnProfiler;
 import com.kingsrook.qbits.dataanalysis.engine.DrillFilters;
-import com.kingsrook.qbits.dataanalysis.engine.StandInAnalysisBackend;
+import com.kingsrook.qbits.dataanalysis.engine.StreamedAnalysisBackend;
 import com.kingsrook.qbits.dataanalysis.model.DataAnalysisTables;
 import com.kingsrook.qbits.dataanalysis.result.ColumnProfile;
 import com.kingsrook.qbits.dataanalysis.result.ColumnProfileRequest;
@@ -454,7 +454,7 @@ abstract class EngineContractTest extends RelationshipContractTest
    @Test
    void shapeAndDateRules() throws Exception
    {
-      assertThat(StandInAnalysisBackend.shape("AAA-999 QQ_88!!")).isEqualTo("A-9 A_9!!");
+      assertThat(StreamedAnalysisBackend.shape("AAA-999 QQ_88!!")).isEqualTo("A-9 A_9!!");
       LocalDate first = LocalDate.of(2024, 1, 1);
       assertThat(ColumnProfiler.autoBucket(first, first.plusDays(92))).isEqualTo(AnalysisBackend.DateUnit.DAY);
       assertThat(ColumnProfiler.autoBucket(first, first.plusDays(93))).isEqualTo(AnalysisBackend.DateUnit.WEEK);
@@ -471,7 +471,7 @@ abstract class EngineContractTest extends RelationshipContractTest
             assertThat(count(new Drill().withTableName("orders").withFilter(bucket.condition()))).isEqualTo(bucket.count());
          }
       }
-      assertThat(StandInAnalysisBackend.percentile(List.of(BigDecimal.ZERO, BigDecimal.TEN), new BigDecimal("0.25"))).isEqualByComparingTo("2.5");
+      assertThat(StreamedAnalysisBackend.percentile(List.of(BigDecimal.ZERO, BigDecimal.TEN), new BigDecimal("0.25"))).isEqualByComparingTo("2.5");
    }
 
    /*******************************************************************************

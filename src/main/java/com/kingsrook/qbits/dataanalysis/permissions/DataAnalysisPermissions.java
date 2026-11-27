@@ -25,9 +25,7 @@ import com.kingsrook.qqq.backend.core.actions.permissions.PermissionsHelper;
 import com.kingsrook.qqq.backend.core.actions.permissions.TablePermissionSubType;
 import com.kingsrook.qqq.backend.core.context.QContext;
 import com.kingsrook.qqq.backend.core.model.actions.tables.query.QueryInput;
-import com.kingsrook.qqq.backend.core.model.metadata.permissions.QPermissionRules;
 import com.kingsrook.qqq.backend.core.model.metadata.tables.QTableMetaData;
-import com.kingsrook.qqq.backend.core.utils.StringUtils;
 
 
 /*******************************************************************************
@@ -50,25 +48,23 @@ public final class DataAnalysisPermissions
 
 
    /*******************************************************************************
-    ** Stand-in, replace with core TableFeaturePermissionsMetaData (DATA-ANALYSIS.md §3.6).
-    ** Replicates the package-private PermissionsHelper effective-base-name logic.
+    ** The permission suffix of the "analyze" table feature, registered with core
+    ** TableFeaturePermissionsMetaData by the producer. Core derives the permission name
+    ** (the table's effective permission base plus this suffix), the permission catalog
+    ** and the check, so nothing here repeats that logic.
     *******************************************************************************/
-   public static String analyzePermissionName(QTableMetaData table)
-   {
-      QPermissionRules rules = PermissionsHelper.getEffectivePermissionRules(table, QContext.getQInstance());
-      String base = rules != null && StringUtils.hasContent(rules.getPermissionBaseName()) ? rules.getPermissionBaseName() : table.getName();
-      return (base + ".analyze");
-   }
+   public static final String ANALYZE_FEATURE = "analyze";
 
 
 
    /*******************************************************************************
-    ** Analysis always needs its explicit permission; READ follows instance enforcement.
+    ** Analysis always needs its explicit analyze feature permission, checked by core
+    ** (PermissionsHelper.hasTableFeaturePermission); READ follows instance enforcement.
     *******************************************************************************/
    public static boolean canAnalyze(QTableMetaData table)
    {
       boolean read = !Boolean.TRUE.equals(QContext.getQInstance().getEnforcePermissionsInCoreActions())
          || PermissionsHelper.hasTablePermission(new QueryInput(table.getName()), table.getName(), TablePermissionSubType.READ);
-      return (read && PermissionsHelper.hasTableFeaturePermission(QContext.getQInstance(), QContext.getQSession(), table, "analyze"));
+      return (read && PermissionsHelper.hasTableFeaturePermission(QContext.getQInstance(), QContext.getQSession(), table, ANALYZE_FEATURE));
    }
 }
