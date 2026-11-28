@@ -39,7 +39,6 @@ import com.kingsrook.qbits.dataanalysis.engine.FieldAnalysisAccessResolver;
 import com.kingsrook.qbits.dataanalysis.engine.PivotExplorer;
 import com.kingsrook.qbits.dataanalysis.engine.RelationshipExplorer;
 import com.kingsrook.qbits.dataanalysis.engine.ShiftExplorer;
-import com.kingsrook.qbits.dataanalysis.engine.StandInAnalysisBackend;
 import com.kingsrook.qbits.dataanalysis.engine.TableProfiler;
 import com.kingsrook.qbits.dataanalysis.result.AnalysisRequest;
 import com.kingsrook.qbits.dataanalysis.result.Capabilities;
@@ -188,11 +187,14 @@ public class DataAnalysisService
 
 
    /*******************************************************************************
-    ** Select core pushdown when the backend advertises analysis capabilities.
+    ** Every table analyzes through core aggregate pushdown (QQQ 4.1, qqq#1139). The
+    ** backend decides per primitive from the capabilities its implementation
+    ** advertises; a primitive it cannot push down streams bounded primary key pages,
+    ** so a backend that advertises nothing still works.
     *******************************************************************************/
    public AnalysisBackend backend(String table) throws QException
    {
-      return (CoreAnalysisBackend.capabilities(table).isEmpty() ? new StandInAnalysisBackend(configs.resolve(table)) : new CoreAnalysisBackend(configs.resolve(table)));
+      return (new CoreAnalysisBackend(configs.resolve(table)));
    }
 
 

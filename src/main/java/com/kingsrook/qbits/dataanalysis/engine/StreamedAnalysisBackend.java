@@ -59,12 +59,18 @@ import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldType;
 
 /*******************************************************************************
- ** Stand-in until QQQ core DATA-ANALYSIS.md §3 operators ship in an RC; then add
- ** CoreAnalysisBackend that pushes these down. RC.5 estimates use the first
- ** sample_rows rows by primary key, not random sampling. Streamed operations
- ** page by primary key and retain at most max_rows records.
+ ** The streamed layer of the analysis engine. Everything core can aggregate runs
+ ** through core aggregate actions as the current session (grouped counts, ordering,
+ ** limits, COUNT, COUNT_DISTINCT, MIN, MAX, AVG, SUM); {@link CoreAnalysisBackend}
+ ** extends this class and directs each primitive to the backend's advertised
+ ** aggregate capabilities (QQQ 4.1, qqq#1139). What no aggregate computes (variance
+ ** by the exact method, interpolated percentiles, string shapes and lengths, date
+ ** classification, whitespace detection, representative-row drills) streams primary
+ ** key pages through core queries with enforced permissions, retaining at most
+ ** max_rows records. Without native sampling, estimates use the first sample_rows
+ ** rows by primary key, not random sampling.
  *******************************************************************************/
-public class StandInAnalysisBackend implements AnalysisBackend
+public class StreamedAnalysisBackend implements AnalysisBackend
 {
    private static final MathContext MATH = MathContext.DECIMAL128;
    protected final EffectiveConfig config;
@@ -73,7 +79,7 @@ public class StandInAnalysisBackend implements AnalysisBackend
    /*******************************************************************************
     ** Bind one request's detached configuration.
     *******************************************************************************/
-   public StandInAnalysisBackend(EffectiveConfig config)
+   public StreamedAnalysisBackend(EffectiveConfig config)
    {
       this.config = config;
    }
@@ -311,6 +317,7 @@ public class StandInAnalysisBackend implements AnalysisBackend
          ordered.withOrderBy(new QFilterOrderByGroupBy(new GroupBy(field(table, field))));
       }
       Map<Serializable, GroupCount> merged = new LinkedHashMap<>();
+      Map<String, List<BigDecimal>> presentDecimals = new LinkedHashMap<>();
       for(AggregateResult row : aggregate(input))
       {
          long rawSize = number(row, primaryKey(table), AggregateOperator.COUNT).longValue();
@@ -322,7 +329,7 @@ public class StandInAnalysisBackend implements AnalysisBackend
             Serializable value = row.getGroupByValues().entrySet().stream().filter(e -> field.equals(e.getKey().getFieldName())).findFirst().orElseThrow().getValue();
             tuple.put(field, value instanceof BigDecimal d ? new BigDecimal(d.stripTrailingZeros().toPlainString()) : value);
             condition.withSubFilter(value == null ? DrillFilters.nulls(field, field(table, field).getType().isStringLike())
-               : value instanceof BigDecimal && !estimating ? DrillFilters.in(field, List.of(value.toString()))
+               : value instanceof BigDecimal d && !estimating ? DrillFilters.in(field, decimalSpellings(table, filter, field, d, presentDecimals))
                : duplicates ? DrillFilters.in(field, List.of(value)) : DrillFilters.value(field, value, field(table, field).getType().isStringLike()));
          }
          Serializable value = duplicates ? tuple : tuple.get(fields.getFirst());
@@ -340,6 +347,44 @@ public class StandInAnalysisBackend implements AnalysisBackend
          groups.sort(Comparator.comparingLong(GroupCount::count).reversed().thenComparing(GroupCount::label));
       }
       return (groups.stream().filter(g -> !duplicates || g.count() > 1).skip(offset).limit(limit).toList());
+   }
+
+
+
+   /*******************************************************************************
+    ** QQQ 4.1.0-RC.40 memory group-by uses SQL equality for decimals, so scale
+    ** variants (0, 0.00) arrive as one group carrying a single spelling, while
+    ** memory IN stays scale-sensitive. List every spelling actually present so
+    ** the drill matches the whole group. SQL backends compare numerically.
+    *******************************************************************************/
+   private List<String> decimalSpellings(String table, QQueryFilter filter, String field, BigDecimal value, Map<String, List<BigDecimal>> cache) throws QException
+   {
+      if(!isMemory(table))
+      {
+         return (List.of(value.toString()));
+      }
+      List<BigDecimal> present = cache.get(field);
+      if(present == null)
+      {
+         List<BigDecimal> collected = new ArrayList<>();
+         int bound = config.getMaxRows();
+         int seen = 0;
+         while(seen < bound)
+         {
+            int size = Math.min(1000, bound - seen);
+            List<QRecord> page = query(table, filter, Set.of(field), seen, size);
+            page.stream().map(r -> r.getValue(field)).filter(Objects::nonNull).map(v -> new BigDecimal(v.toString())).forEach(collected::add);
+            seen += page.size();
+            if(page.size() < size)
+            {
+               break;
+            }
+         }
+         present = collected;
+         cache.put(field, present);
+      }
+      List<String> spellings = equalNumbers(present, value);
+      return (spellings.isEmpty() ? List.of(value.toString()) : spellings);
    }
 
 

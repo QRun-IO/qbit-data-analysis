@@ -24,6 +24,7 @@ package com.kingsrook.qbits.dataanalysis;
 import java.util.List;
 import com.kingsrook.qbits.dataanalysis.model.DataAnalysisTables;
 import com.kingsrook.qbits.dataanalysis.permissions.DataAnalysisPermissions;
+import com.kingsrook.qqq.backend.core.actions.permissions.PermissionsHelper;
 import com.kingsrook.qqq.backend.core.actions.permissions.PermissionEnforcement;
 import com.kingsrook.qqq.backend.core.actions.permissions.PermissionsHelper;
 import com.kingsrook.qqq.backend.core.actions.permissions.TablePermissionSubType;
@@ -75,14 +76,14 @@ class DataAnalysisSecurityTest
          .withPermissionRules(new QPermissionRules().withLevel(PermissionLevel.READ_INSERT_EDIT_DELETE_PERMISSIONS));
       instance.addTable(table);
       QContext.init(instance, TestSupport.user("alice"));
-      assertThat(DataAnalysisPermissions.analyzePermissionName(table)).isEqualTo("orders.analyze");
+      assertThat(core(table)).isEqualTo("orders.analyze");
       assertThat(DataAnalysisPermissions.canAnalyze(table)).isFalse();
       QContext.getQSession().withPermission("orders.analyze");
       assertThat(DataAnalysisPermissions.canAnalyze(table)).isFalse();
       QContext.getQSession().withPermission("orders.read");
       assertThat(DataAnalysisPermissions.canAnalyze(table)).isTrue();
       table.getPermissionRules().withPermissionBaseName("sales.orders");
-      assertThat(DataAnalysisPermissions.analyzePermissionName(table)).isEqualTo("sales.orders.analyze");
+      assertThat(core(table)).isEqualTo("sales.orders.analyze");
       assertThat(DataAnalysisPermissions.canAnalyze(table)).isFalse();
       QContext.getQSession().withPermissions("sales.orders.read", "sales.orders.analyze");
       assertThat(DataAnalysisPermissions.canAnalyze(table)).isTrue();
@@ -94,9 +95,21 @@ class DataAnalysisSecurityTest
       assertThat(DataAnalysisPermissions.canAnalyze(table)).isFalse();
       table.withPermissionRules(null);
       instance.withDefaultPermissionRules(new QPermissionRules().withLevel(PermissionLevel.READ_INSERT_EDIT_DELETE_PERMISSIONS).withPermissionBaseName("defaultBase"));
-      assertThat(DataAnalysisPermissions.analyzePermissionName(table)).isEqualTo("defaultBase.analyze");
+      assertThat(core(table)).isEqualTo("defaultBase.analyze");
       table.withPermissionRules(new QPermissionRules().withPermissionBaseName(" "));
-      assertThat(DataAnalysisPermissions.analyzePermissionName(table)).isEqualTo("orders.analyze");
+      assertThat(core(table)).isEqualTo("orders.analyze");
+   }
+
+
+
+   /*******************************************************************************
+    ** The permission name core derives for the analyze feature of a table: its
+    ** effective permission base plus the suffix.
+    *******************************************************************************/
+   private static String core(QTableMetaData table)
+   {
+      return (PermissionsHelper.getEffectivePermissionBaseName(PermissionsHelper.getEffectivePermissionRules(table, QContext.getQInstance()), table.getName())
+         + "." + DataAnalysisPermissions.ANALYZE_FEATURE);
    }
 
 

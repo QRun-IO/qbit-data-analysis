@@ -22,7 +22,7 @@ package com.kingsrook.qbits.dataanalysis;
 
 import java.util.concurrent.Executor;
 import com.kingsrook.qbits.dataanalysis.engine.AnalysisBackend;
-import com.kingsrook.qbits.dataanalysis.engine.StandInAnalysisBackend;
+import com.kingsrook.qbits.dataanalysis.engine.StreamedAnalysisBackend;
 import com.kingsrook.qqq.backend.core.exceptions.QException;
 
 /*******************************************************************************
@@ -41,7 +41,7 @@ class H2StreamedEngineTest extends H2EngineTest
          @Override
          public AnalysisBackend backend(String table) throws QException
          {
-            return (new StandInAnalysisBackend(getConfigResolver().resolve(table)));
+            return (new StreamedAnalysisBackend(getConfigResolver().resolve(table)));
          }
       });
    }

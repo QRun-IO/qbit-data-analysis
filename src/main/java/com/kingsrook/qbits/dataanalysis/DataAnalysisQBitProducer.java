@@ -195,7 +195,7 @@ public class DataAnalysisQBitProducer implements QBitMetaDataProducer<DataAnalys
       var included = java.util.Set.copyOf(qBitConfig.getIncludeTables());
       var excluded = java.util.Set.copyOf(qBitConfig.getExcludeTables());
       TableFeaturePermissionsMetaData.ofOrWithNew(instance).withPermission(new TableFeaturePermission()
-         .withSuffix("analyze").withLabel("Analyze").withImpliedBy(null)
+         .withSuffix(com.kingsrook.qbits.dataanalysis.permissions.DataAnalysisPermissions.ANALYZE_FEATURE).withLabel("Analyze").withImpliedBy(null)
          .withAppliesTo((qInstance, table) -> !table.getName().startsWith(DataAnalysisQBitConfig.TABLE_NAME_PREFIX)
             && (included.isEmpty() || included.contains(table.getName())) && !excluded.contains(table.getName())));
       try

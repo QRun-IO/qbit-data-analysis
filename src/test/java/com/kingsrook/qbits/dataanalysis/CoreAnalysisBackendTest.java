@@ -22,7 +22,7 @@ package com.kingsrook.qbits.dataanalysis;
 
 import java.util.Set;
 import com.kingsrook.qbits.dataanalysis.engine.CoreAnalysisBackend;
-import com.kingsrook.qbits.dataanalysis.engine.StandInAnalysisBackend;
+import com.kingsrook.qbits.dataanalysis.engine.StreamedAnalysisBackend;
 import com.kingsrook.qbits.dataanalysis.result.ColumnProfileRequest;
 import com.kingsrook.qqq.backend.core.actions.interfaces.AggregateInterface;
 import com.kingsrook.qqq.backend.core.model.actions.tables.aggregate.AggregateCapability;
@@ -102,7 +102,7 @@ class CoreAnalysisBackendTest extends EngineFixture
          assertThat(v.getCount()).isEqualTo(Math.round(11.0 / sampledAmounts.size()));
          assertThat(v.getShare()).isEqualByComparingTo("0.25");
       });
-      var exact = new StandInAnalysisBackend(service.getConfigResolver().resolve("orders"));
+      var exact = new StreamedAnalysisBackend(service.getConfigResolver().resolve("orders"));
       assertThat(exact.count("orders", counts.get("rows").getDrill().getFilter())).isEqualTo(11);
       assertThat(exact.count("orders", counts.get("nonNull").getDrill().getFilter())).isEqualTo(10);
       var twenty = profile.getTopValues().stream().filter(v -> v.getValue() != null && v.getValue().toString().equals("20")).findFirst().orElseThrow();
@@ -151,18 +151,21 @@ class CoreAnalysisBackendTest extends EngineFixture
       assertThat(profile.getCounts().stream().filter(m -> m.getKey().equals("nonNull")).findFirst().orElseThrow().getValue()).isEqualTo(4L);
       assertThat(profile.getWarnings()).contains("Estimate from the first 4 rows by id");
       var drill = profile.getCounts().getFirst().getDrill();
-      assertThat(new StandInAnalysisBackend(service.getConfigResolver().resolve("orders")).count("orders", drill.getFilter())).isEqualTo(10);
+      assertThat(new StreamedAnalysisBackend(service.getConfigResolver().resolve("orders")).count("orders", drill.getFilter())).isEqualTo(10);
       assertThat(com.kingsrook.qqq.backend.core.utils.JsonUtils.toJson(profile)).doesNotContain("\"operator\":\"IN\"");
    }
 
    /*******************************************************************************
-    ** Empty capabilities select the stand-in; partial support uses core plus fallback.
+    ** Every table analyzes through the core backend: with no advertised capability each
+    ** primitive streams (and results are the same), partial support pushes down what it can.
     *******************************************************************************/
    @Test
    void fallbackSelection() throws Exception
    {
       capabilities(Set.of());
-      assertThat(service.backend("orders")).isExactlyInstanceOf(StandInAnalysisBackend.class);
+      assertThat(service.backend("orders")).isExactlyInstanceOf(CoreAnalysisBackend.class);
+      var streamed = service.columnProfile(new ColumnProfileRequest().withTableName("orders").withFieldName("amount"));
+      assertThat(streamed.getNumeric().getMetrics().stream().filter(m -> m.getKey().equals("p50")).findFirst().orElseThrow().getValue().toString()).isEqualTo("20.0");
       capabilities(Set.of(AggregateCapability.STDDEV));
       assertThat(service.backend("orders")).isInstanceOf(CoreAnalysisBackend.class);
       var profile = service.columnProfile(new ColumnProfileRequest().withTableName("orders").withFieldName("amount"));

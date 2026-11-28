@@ -48,7 +48,7 @@ import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldType;
 /*******************************************************************************
  ** Shared core execution and semantic output for request-local relationships.
  *******************************************************************************/
-public class RelationshipSupport extends StandInAnalysisBackend
+public class RelationshipSupport extends StreamedAnalysisBackend
 {
    protected final AnalysisSecurity security;
    protected final String table;

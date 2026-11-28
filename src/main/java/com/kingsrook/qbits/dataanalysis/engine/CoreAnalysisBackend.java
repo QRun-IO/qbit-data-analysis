@@ -52,7 +52,7 @@ import com.kingsrook.qqq.backend.core.utils.JsonUtils;
 /*******************************************************************************
  ** Capability-directed aggregates; streamed primitives retain portable drills.
  *******************************************************************************/
-public class CoreAnalysisBackend extends StandInAnalysisBackend
+public class CoreAnalysisBackend extends StreamedAnalysisBackend
 {
    private BigDecimal samplePercent;
    private QQueryFilter populationFilter;
