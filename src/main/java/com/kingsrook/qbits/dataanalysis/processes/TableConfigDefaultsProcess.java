@@ -31,6 +31,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import com.kingsrook.qbits.dataanalysis.DataAnalysisQBitConfig;
 import com.kingsrook.qbits.dataanalysis.DataAnalysisRuntime;
+import com.kingsrook.qbits.dataanalysis.engine.CoreAnalysisBackend;
 import com.kingsrook.qbits.dataanalysis.engine.EffectiveConfig;
 import com.kingsrook.qbits.dataanalysis.model.DataAnalysisTables;
 import com.kingsrook.qqq.backend.core.actions.permissions.PermissionEnforcement;
@@ -113,15 +114,18 @@ public final class TableConfigDefaultsProcess
 
    /*******************************************************************************
     ** The tables analysis may be used on: everything but the qbit's own tables,
-    ** limited by the includeTables and excludeTables configuration. The same test
-    ** the "analyze" table permission uses.
+    ** limited by the includeTables and excludeTables configuration and backends
+    ** that implement core's aggregate interface. The same test the "analyze"
+    ** table permission uses.
     *******************************************************************************/
    public static List<String> analyzableTables(QInstance instance, DataAnalysisQBitConfig config)
    {
-      return (instance.getTables().values().stream().map(QTableMetaData::getName)
-         .filter(name -> !name.startsWith(DataAnalysisQBitConfig.TABLE_NAME_PREFIX))
-         .filter(name -> config.getIncludeTables().isEmpty() || config.getIncludeTables().contains(name))
-         .filter(name -> !config.getExcludeTables().contains(name)).sorted().toList());
+      return (instance.getTables().values().stream()
+         .filter(table -> !table.getName().startsWith(DataAnalysisQBitConfig.TABLE_NAME_PREFIX))
+         .filter(table -> config.getIncludeTables().isEmpty() || config.getIncludeTables().contains(table.getName()))
+         .filter(table -> !config.getExcludeTables().contains(table.getName()))
+         .filter(table -> CoreAnalysisBackend.supportsAggregate(instance, table))
+         .map(QTableMetaData::getName).sorted().toList());
    }
 
 

@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Properties;
 import com.kingsrook.qbits.dataanalysis.api.DataAnalysisApi;
 import com.kingsrook.qbits.dataanalysis.app.DataAnalysisHome;
+import com.kingsrook.qbits.dataanalysis.engine.CoreAnalysisBackend;
 import com.kingsrook.qqq.backend.core.exceptions.QException;
 import com.kingsrook.qqq.backend.core.model.metadata.MetaDataProducerMultiOutput;
 import com.kingsrook.qqq.backend.core.model.metadata.QInstance;
@@ -197,7 +198,8 @@ public class DataAnalysisQBitProducer implements QBitMetaDataProducer<DataAnalys
       TableFeaturePermissionsMetaData.ofOrWithNew(instance).withPermission(new TableFeaturePermission()
          .withSuffix(com.kingsrook.qbits.dataanalysis.permissions.DataAnalysisPermissions.ANALYZE_FEATURE).withLabel("Analyze").withImpliedBy(null)
          .withAppliesTo((qInstance, table) -> !table.getName().startsWith(DataAnalysisQBitConfig.TABLE_NAME_PREFIX)
-            && (included.isEmpty() || included.contains(table.getName())) && !excluded.contains(table.getName())));
+            && (included.isEmpty() || included.contains(table.getName())) && !excluded.contains(table.getName())
+            && CoreAnalysisBackend.supportsAggregate(qInstance, table)));
       try
       {
          Class.forName("io.javalin.Javalin");

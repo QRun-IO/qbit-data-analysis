@@ -72,7 +72,7 @@ class DataAnalysisSecurityTest
    void analyzeRequiresBothPermissions() throws Exception
    {
       QInstance instance = TestSupport.instance();
-      QTableMetaData table = new QTableMetaData().withName("orders")
+      QTableMetaData table = new QTableMetaData().withName("orders").withBackendName("memory")
          .withPermissionRules(new QPermissionRules().withLevel(PermissionLevel.READ_INSERT_EDIT_DELETE_PERMISSIONS));
       instance.addTable(table);
       QContext.init(instance, TestSupport.user("alice"));
@@ -124,7 +124,7 @@ class DataAnalysisSecurityTest
       instance.addBackend(new com.kingsrook.qqq.backend.core.model.metadata.QBackendMetaData().withName("memory").withBackendType(com.kingsrook.qqq.backend.core.modules.backend.implementations.memory.MemoryBackendModule.class));
       for(String name : List.of("orders", "excluded", "outside"))
       {
-         instance.addTable(new QTableMetaData().withName(name).withLabel(name).withPermissionRules(
+         instance.addTable(new QTableMetaData().withName(name).withLabel(name).withBackendName("memory").withPermissionRules(
             new QPermissionRules().withLevel(PermissionLevel.READ_INSERT_EDIT_DELETE_PERMISSIONS)));
       }
       new DataAnalysisQBitProducer().withQBitConfig(new DataAnalysisQBitConfig().withBackendName("memory")

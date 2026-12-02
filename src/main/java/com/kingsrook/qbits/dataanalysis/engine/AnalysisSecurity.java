@@ -32,6 +32,7 @@ import com.kingsrook.qqq.backend.core.exceptions.QBadRequestException;
 import com.kingsrook.qqq.backend.core.exceptions.QException;
 import com.kingsrook.qqq.backend.core.exceptions.QPermissionDeniedException;
 import com.kingsrook.qqq.backend.core.model.actions.tables.query.QueryInput;
+import com.kingsrook.qqq.backend.core.model.metadata.QInstance;
 import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.tables.QTableMetaData;
 import com.kingsrook.qqq.backend.core.utils.JsonUtils;
@@ -68,11 +69,12 @@ public class AnalysisSecurity
     *******************************************************************************/
    public QTableMetaData table(String name) throws QException
    {
-      QTableMetaData table = QContext.getQInstance().getTable(name);
+      QInstance instance = QContext.getQInstance();
+      QTableMetaData table = instance.getTable(name);
       QueryInput input = new QueryInput(name);
       input.setPermissionEnforcement(PermissionEnforcement.ENFORCE);
-      if(table == null || !configs.resolve(name).getEnabled() || !DataAnalysisPermissions.canAnalyze(table)
-         || !PermissionsHelper.hasTablePermission(input, name, TablePermissionSubType.READ))
+      if(table == null || !CoreAnalysisBackend.supportsAggregate(instance, table) || !configs.resolve(name).getEnabled()
+         || !DataAnalysisPermissions.canAnalyze(table) || !PermissionsHelper.hasTablePermission(input, name, TablePermissionSubType.READ))
       {
          throw new QPermissionDeniedException("Analysis is unavailable for this table.");
       }

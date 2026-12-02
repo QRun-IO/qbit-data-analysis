@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import com.kingsrook.qqq.backend.core.actions.interfaces.AggregateInterface;
 import com.kingsrook.qqq.backend.core.exceptions.QException;
 import com.kingsrook.qqq.backend.core.model.actions.tables.aggregate.Aggregate;
 import com.kingsrook.qqq.backend.core.model.actions.tables.aggregate.AggregateCapability;
@@ -45,7 +46,10 @@ import com.kingsrook.qqq.backend.core.model.actions.tables.aggregate.NumericBuck
 import com.kingsrook.qqq.backend.core.model.actions.tables.query.QCriteriaOperator;
 import com.kingsrook.qqq.backend.core.model.actions.tables.query.QQueryFilter;
 import com.kingsrook.qqq.backend.core.model.data.QRecord;
+import com.kingsrook.qqq.backend.core.model.metadata.QBackendMetaData;
+import com.kingsrook.qqq.backend.core.model.metadata.QInstance;
 import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldType;
+import com.kingsrook.qqq.backend.core.model.metadata.tables.QTableMetaData;
 import com.kingsrook.qqq.backend.core.modules.backend.QBackendModuleDispatcher;
 import com.kingsrook.qqq.backend.core.utils.JsonUtils;
 
@@ -69,12 +73,58 @@ public class CoreAnalysisBackend extends StreamedAnalysisBackend
    }
 
    /*******************************************************************************
+    ** Whether the table's backend implements core's aggregate interface.
+    ** Backends without aggregate support (such as API backends) cannot be analyzed.
+    *******************************************************************************/
+   public static boolean supportsAggregate(QInstance instance, QTableMetaData table)
+   {
+      if(instance == null || table == null || table.getBackendName() == null)
+      {
+         return (false);
+      }
+      QBackendMetaData backend = instance.getBackend(table.getBackendName());
+      if(backend == null)
+      {
+         return (false);
+      }
+      try
+      {
+         return (new QBackendModuleDispatcher().getQBackendModule(backend).getAggregateInterface() != null);
+      }
+      catch(QException | IllegalStateException | UnsupportedOperationException expected)
+      {
+         return (false);
+      }
+   }
+
+   /*******************************************************************************
     ** Ask the actual backend implementation, including dialect-specific support.
     *******************************************************************************/
    public static Set<AggregateCapability> capabilities(String table) throws QException
    {
-      AggregateInput input = new AggregateInput(table);
-      return (new QBackendModuleDispatcher().getQBackendModule(input.getBackend()).getAggregateInterface().getSupportedCapabilities(input));
+      return (capabilities(new AggregateInput(table)));
+   }
+
+   /*******************************************************************************
+    ** Ask the actual backend implementation for one aggregate probe, degrading
+    ** to an empty set when the backend does not implement aggregates.
+    *******************************************************************************/
+   private static Set<AggregateCapability> capabilities(AggregateInput input) throws QException
+   {
+      QBackendMetaData backend = input.getBackend();
+      if(backend == null)
+      {
+         return (Set.of());
+      }
+      try
+      {
+         AggregateInterface aggregate = new QBackendModuleDispatcher().getQBackendModule(backend).getAggregateInterface();
+         return (aggregate == null ? Set.of() : aggregate.getSupportedCapabilities(input));
+      }
+      catch(QException | IllegalStateException | UnsupportedOperationException expected)
+      {
+         return (Set.of());
+      }
    }
 
    /*******************************************************************************
@@ -410,7 +460,7 @@ public class CoreAnalysisBackend extends StreamedAnalysisBackend
       }
       GroupBy group = new GroupBy(field(table, field)).withBucket(new DateBucket(DateBucketUnit.valueOf(unit.name())));
       AggregateInput probe = new AggregateInput(table).withGroupBy(group);
-      if(!new QBackendModuleDispatcher().getQBackendModule(probe.getBackend()).getAggregateInterface().getSupportedCapabilities(probe).contains(AggregateCapability.DATE_BUCKET))
+      if(!capabilities(probe).contains(AggregateCapability.DATE_BUCKET))
       {
          return (super.dateBuckets(table, filter, field, unit, zone));
       }
