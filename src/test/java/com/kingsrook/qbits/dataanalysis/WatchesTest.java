@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -72,6 +77,9 @@ class WatchesTest
    private WatchEvaluator evaluator;
    private final List<Integer> latestIds = new ArrayList<>();
 
+   /*******************************************************************************
+    ** Collect alert events for assertions.
+    ******************************************************************************/
    public static class Sink implements AlertSinkInterface
    {
       static final List<AlertSignal> raised = new ArrayList<>();
@@ -95,12 +103,18 @@ class WatchesTest
       }
    }
 
+   /*******************************************************************************
+    ** Select the owner session.
+    ******************************************************************************/
    static QSession owner(String user)
    {
       return (TestSupport.user(user).withPermissions("orders.read", "orders.analyze", "data_analysis.watch.read", "data_analysis.watch.edit", "data_analysis.saved.read")
          .withValue(QSession.VALUE_KEY_USER_TIMEZONE, "UTC"));
    }
 
+   /*******************************************************************************
+    ** Set up watch fixtures.
+    ******************************************************************************/
    @BeforeEach
    void setup() throws Exception
    {
@@ -137,28 +151,43 @@ class WatchesTest
       AlertsInstanceMetaData.ofOrWithNew(instance).withSink(new QCodeReference(Sink.class));
    }
 
+   /*******************************************************************************
+    ** Create an order for the time series.
+    ******************************************************************************/
    private QRecord order(LocalDate day, String owner, BigDecimal amount, String category) throws Exception
    {
       return (TestSupport.insert("orders", new QRecord().withValue("created", day.atTime(12, 0).toInstant(ZoneOffset.UTC))
          .withValue("day", day).withValue("owner", owner).withValue("amount", amount).withValue("category", category)));
    }
 
+   /*******************************************************************************
+    ** Build a watch definition.
+    ******************************************************************************/
    private QRecord watch(String detector, String metric, String parameters) throws Exception
    {
       return (TestSupport.insert(DataAnalysisTables.WATCH, WatchDetectorsTest.definition(detector, metric, parameters)));
    }
 
+   /*******************************************************************************
+    ** Read persisted watch state.
+    ******************************************************************************/
    private QRecord stored(QRecord watch) throws Exception
    {
       return (WatchRecords.get(DataAnalysisTables.WATCH, watch.getValue("id")));
    }
 
+   /*******************************************************************************
+    ** Clear the test context.
+    ******************************************************************************/
    @AfterEach
    void cleanup()
    {
       QContext.clear();
    }
 
+   /*******************************************************************************
+    ** Raise and resolve once using only owner-visible rows.
+    ******************************************************************************/
    @Test
    void raisesAndResolvesOnceUsingOwnerRows() throws Exception
    {
@@ -195,6 +224,9 @@ class WatchesTest
       assertThat(Sink.resolved).hasSize(1);
    }
 
+   /*******************************************************************************
+    ** Prevent caller access when the owner session is missing or mismatched.
+    ******************************************************************************/
    @Test
    void missingOrMismatchedOwnerSessionsNeverReadAsCaller() throws Exception
    {
@@ -209,6 +241,9 @@ class WatchesTest
       assertThat(Sink.raised).isEmpty();
    }
 
+   /*******************************************************************************
+    ** Skip evaluation without resolving an alert after permission revocation.
+    ******************************************************************************/
    @Test
    void revokedReadOrAnalyzeSkipsWithoutResolving() throws Exception
    {
@@ -234,6 +269,9 @@ class WatchesTest
       assertThat(Sink.raised).hasSize(1);
    }
 
+   /*******************************************************************************
+    ** Check privacy across all metric previews.
+    ******************************************************************************/
    @Test
    void previewCoversAllMetricsAndPrivacy() throws Exception
    {
@@ -272,6 +310,9 @@ class WatchesTest
       assertThat(guarded.verdict().drill()).isNull();
    }
 
+   /*******************************************************************************
+    ** Enforce field policy and row limits.
+    ******************************************************************************/
    @Test
    void fullFieldPolicyAndRowLimitAreEnforced() throws Exception
    {
@@ -287,6 +328,9 @@ class WatchesTest
       assertThatThrownBy(() -> new DataAnalysisService(config).watchPreview(definition, NOW)).hasMessageContaining("Unknown analysis field");
    }
 
+   /*******************************************************************************
+    ** Review actions, result lines and enablement changes.
+    ******************************************************************************/
    @Test
    void actionsHaveReviewAndResultLinesAndEnableDisable() throws Exception
    {
@@ -311,6 +355,9 @@ class WatchesTest
       }
    }
 
+   /*******************************************************************************
+    ** Evaluate enabled watches and sort firing watches first on the home page.
+    ******************************************************************************/
    @Test
    void scheduleEvaluatesEnabledAndHomeLinksFiringFirst() throws Exception
    {
@@ -326,6 +373,9 @@ class WatchesTest
       assertThat(instance.getProcess(WatchActions.EVALUATE).getTableName()).isEqualTo(DataAnalysisTables.WATCH);
    }
 
+   /*******************************************************************************
+    ** Validate partial changes and enforce owner locks in standard actions.
+    ******************************************************************************/
    @Test
    void standardCrudValidatesPartialUpdatesAndOwnerLocks() throws Exception
    {
@@ -346,6 +396,9 @@ class WatchesTest
       assertThat(Sink.raised).isEmpty();
    }
 
+   /*******************************************************************************
+    ** Resolve saved analyses as the owner and persist state without Alerts.
+    ******************************************************************************/
    @Test
    void savedAnalysisResolvesAsOwnerAndNoAlertsInstallationStillStoresState() throws Exception
    {
@@ -360,6 +413,9 @@ class WatchesTest
       assertThat(Sink.raised).isEmpty();
    }
 
+   /*******************************************************************************
+    ** Provide automated owner sessions for scheduled evaluation.
+    ******************************************************************************/
    public static class AutomatedSessions implements com.kingsrook.qqq.backend.core.modules.authentication.QAuthenticationModuleCustomizerInterface
    {
       @Override
@@ -372,6 +428,9 @@ class WatchesTest
       }
    }
 
+   /*******************************************************************************
+    ** Obtain the owner session through host authentication.
+    ******************************************************************************/
    @Test
    void hostAuthenticationModuleSuppliesTheOwnerSession() throws Exception
    {
@@ -383,6 +442,9 @@ class WatchesTest
       assertThat(Sink.raised).hasSize(1);
    }
 
+   /*******************************************************************************
+    ** Exclude the current bucket and check exact drill filters for every calendar unit.
+    ******************************************************************************/
    @Test
    void allCalendarUnitsExcludeCurrentBucketAndHaveExactDrills() throws Exception
    {
@@ -423,6 +485,9 @@ class WatchesTest
       }
    }
 
+   /*******************************************************************************
+    ** Stream selected records through the Core process.
+    ******************************************************************************/
    @Test
    void streamedProcessRunsSelectedRecordsThroughCore() throws Exception
    {
@@ -445,6 +510,9 @@ class WatchesTest
       assertThat(stored(watch).getValueString("state")).isEqualTo("FIRING");
    }
 
+   /*******************************************************************************
+    ** Register a fifteen-minute evaluation interval.
+    ******************************************************************************/
    @Test
    void configuredSchedulerUsesFifteenMinuteInterval() throws Exception
    {

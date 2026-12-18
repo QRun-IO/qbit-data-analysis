@@ -41,8 +41,8 @@ Entry point: `DataAnalysisQBitProducer implements QBitMetaDataProducer<DataAnaly
 
 ## Dependencies
 
-Java 21; parent `com.kingsrook:qbit-build-parent:2.0.0`. Default-active `qqq-snapshot` imports QQQ `4.1.0-RC.5` ahead of the parent's 4.0.0 BOM (ADR-0007); remove activation when the parent moves to 4.1. Middleware Javalin is optional. RDBMS, H2, PostgreSQL driver and Testcontainers are test-only for later pushdown tests. Later phases need core aggregate extensions and the UI API extension point (#1128, RC.6).
+Use Java 21 and stage `com.kingsrook:qbit-build-parent:3.0.0-RC.1` and QQQ `4.3.0-RC.1` locally. Middleware Javalin is optional. RDBMS, H2, the PostgreSQL driver and Testcontainers are test dependencies.
 
 ## Release
 
-CircleCI qqq-orb 0.6.8: `develop` publishes SNAPSHOTs, `release/*` publishes RCs (orb version bumps), `vX.Y.Z` publishes releases. No manual publishing.
+The pinned Gitea workflow verifies this candidate with `publish: false`. No manual publishing.

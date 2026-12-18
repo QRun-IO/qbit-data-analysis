@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -31,6 +36,9 @@ import com.kingsrook.qqq.backend.module.rdbms.model.metadata.RDBMSBackendMetaDat
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
+/*******************************************************************************
+ ** Check SQL captured for saved analyses on H2.
+ ******************************************************************************/
 class SavedSqlH2Test extends EngineFixture
 {
    @Override
@@ -40,6 +48,9 @@ class SavedSqlH2Test extends EngineFixture
          .withJdbcUrl("jdbc:h2:mem:saved_" + UUID.randomUUID() + ";MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_UPPER=FALSE"));
    }
 
+   /*******************************************************************************
+    ** Check security predicates and workbench permission for the main aggregate.
+    ******************************************************************************/
    @Test
    void actualMainAggregateHasSecurityFiltersAndWorkbenchPermission() throws Exception
    {
@@ -54,6 +65,9 @@ class SavedSqlH2Test extends EngineFixture
       assertThat(result.note()).contains("Record security", "for reading");
    }
 
+   /*******************************************************************************
+    ** Capture the profile metric batch without changing metadata.
+    ******************************************************************************/
    @Test
    void profileMainStatementIsTheMetricBatchAndCaptureDoesNotMutateMetadata() throws Exception
    {

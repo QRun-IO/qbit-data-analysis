@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -21,8 +26,9 @@
 package com.kingsrook.qbits.dataanalysis;
 
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
+import com.kingsrook.qbits.dataanalysis.engine.DrillFilters;
 import com.kingsrook.qbits.dataanalysis.result.Drill;
 import com.kingsrook.qbits.dataanalysis.result.Metric;
 import com.kingsrook.qbits.dataanalysis.result.PivotCell;
@@ -33,18 +39,17 @@ import com.kingsrook.qbits.dataanalysis.result.PivotNumericBins;
 import com.kingsrook.qbits.dataanalysis.result.PivotRequest;
 import com.kingsrook.qbits.dataanalysis.result.PivotResult;
 import com.kingsrook.qbits.dataanalysis.result.ValueType;
-import com.kingsrook.qbits.dataanalysis.engine.DrillFilters;
 import com.kingsrook.qqq.backend.core.actions.permissions.PermissionEnforcement;
 import com.kingsrook.qqq.backend.core.actions.tables.CountAction;
 import com.kingsrook.qqq.backend.core.actions.tables.QueryAction;
 import com.kingsrook.qqq.backend.core.context.QContext;
+import com.kingsrook.qqq.backend.core.model.actions.tables.aggregate.DateBucketUnit;
 import com.kingsrook.qqq.backend.core.model.actions.tables.count.CountInput;
 import com.kingsrook.qqq.backend.core.model.actions.tables.query.QCriteriaOperator;
 import com.kingsrook.qqq.backend.core.model.actions.tables.query.QueryInput;
-import com.kingsrook.qqq.backend.core.model.actions.tables.aggregate.DateBucketUnit;
-import com.kingsrook.qqq.backend.core.model.metadata.joins.QJoinMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.joins.JoinOn;
 import com.kingsrook.qqq.backend.core.model.metadata.joins.JoinType;
+import com.kingsrook.qqq.backend.core.model.metadata.joins.QJoinMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.tables.ExposedJoin;
 import com.kingsrook.qqq.backend.core.utils.JsonUtils;
 import org.junit.jupiter.api.Test;
@@ -352,6 +357,7 @@ abstract class PivotContractTest extends EngineFixture
    /*******************************************************************************
     ** Verify or support the pivot and field-access contract.
     *******************************************************************************/
+
    @Test
    void pivotTypedExtremesAndEmptyScope() throws Exception
    {
@@ -370,6 +376,9 @@ abstract class PivotContractTest extends EngineFixture
       countDrills(result);
    }
 
+   /*******************************************************************************
+    ** Render boolean headers with readable measure labels.
+    ******************************************************************************/
    @Test
    void booleanHeadersAndHumanMeasureLabels() throws Exception
    {

@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -27,20 +32,20 @@ import com.kingsrook.qbits.dataanalysis.engine.DrillFilters;
 import com.kingsrook.qbits.dataanalysis.engine.FieldAnalysisAccess;
 import com.kingsrook.qbits.dataanalysis.engine.FieldAnalysisAccessResolver;
 import com.kingsrook.qbits.dataanalysis.engine.FieldSecurityLockFieldAccessResolver;
-import com.kingsrook.qbits.dataanalysis.result.DistinctValuesRequest;
-import com.kingsrook.qbits.dataanalysis.result.ValueCount;
 import com.kingsrook.qbits.dataanalysis.result.ColumnProfile;
 import com.kingsrook.qbits.dataanalysis.result.ColumnProfileRequest;
+import com.kingsrook.qbits.dataanalysis.result.DistinctValuesRequest;
 import com.kingsrook.qbits.dataanalysis.result.Metric;
 import com.kingsrook.qbits.dataanalysis.result.PivotCell;
 import com.kingsrook.qbits.dataanalysis.result.PivotDimension;
 import com.kingsrook.qbits.dataanalysis.result.PivotMeasure;
 import com.kingsrook.qbits.dataanalysis.result.PivotRequest;
 import com.kingsrook.qbits.dataanalysis.result.PivotResult;
+import com.kingsrook.qbits.dataanalysis.result.ValueCount;
 import com.kingsrook.qqq.backend.core.context.QContext;
+import com.kingsrook.qqq.backend.core.model.actions.tables.query.QCriteriaOperator;
 import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.tables.QTableMetaData;
-import com.kingsrook.qqq.backend.core.model.actions.tables.query.QCriteriaOperator;
 import com.kingsrook.qqq.backend.core.utils.JsonUtils;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -62,6 +67,7 @@ class FieldAnalysisAccessTest extends EngineFixture
       /*******************************************************************************
        ** Verify or support the pivot and field-access contract.
        *******************************************************************************/
+
       public static String getTier(QTableMetaData table, String field)
       {
          if(fail)
@@ -73,6 +79,7 @@ class FieldAnalysisAccessTest extends EngineFixture
       /*******************************************************************************
        ** Verify or support the pivot and field-access contract.
        *******************************************************************************/
+
       public static String getAccessFingerprint()
       {
          if(fail)
@@ -191,6 +198,7 @@ class FieldAnalysisAccessTest extends EngineFixture
          /*******************************************************************************
           ** Verify or support the pivot and field-access contract.
           *******************************************************************************/
+
          @Override
          public String getAccessFingerprint()
          {
@@ -211,6 +219,7 @@ class FieldAnalysisAccessTest extends EngineFixture
    /*******************************************************************************
     ** Verify or support the pivot and field-access contract.
     *******************************************************************************/
+
    @Test
    void generatedRepresentativeDrillsCannotUseRestrictedPrimaryKey() throws Exception
    {
@@ -229,6 +238,7 @@ class FieldAnalysisAccessTest extends EngineFixture
    /*******************************************************************************
     ** Related label tiers must neither leak labels nor reuse a stale cache entry.
     *******************************************************************************/
+
    @Test
    void relatedLabelTierChangesInvalidateCache() throws Exception
    {

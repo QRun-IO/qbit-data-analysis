@@ -1,0 +1,8 @@
+# Reviewed historical Gitleaks matches. Each entry is limited to one commit, path, rule and line.
+# Recheck against source before changing an entry. Keep new occurrences visible.
+
+# DataAnalysisHomeTest initializes an administrator session with a US time zone.
+d8b52113caed47ca5af6977ce0863b5004178fde:src/test/java/com/kingsrook/qbits/dataanalysis/DataAnalysisHomeTest.java:generic-api-key:131
+
+# EngineFixture sets a user time zone in its test session.
+261d0213add0d3a348609514bc74e9644abd7d08:src/test/java/com/kingsrook/qbits/dataanalysis/EngineFixture.java:generic-api-key:130

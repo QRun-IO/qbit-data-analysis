@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -51,6 +56,8 @@ import org.junit.jupiter.api.BeforeEach;
  *******************************************************************************/
 abstract class EngineFixture
 {
+   private static final String USER_ZONE = "America/Chicago";
+
    protected DataAnalysisService service;
    protected DataAnalysisQBitConfig config;
    protected QInstance instance;
@@ -136,7 +143,7 @@ abstract class EngineFixture
    protected QSession session()
    {
       return (TestSupport.admin().withPermissions("orders.read", "orders.insert", "orders.edit", "orders.analyze", "customer.read", "customer.insert")
-         .withSecurityKeyValue("orders.all", true).withValue(QSession.VALUE_KEY_USER_TIMEZONE, "America/Chicago"));
+         .withSecurityKeyValue("orders.all", true).withValue(QSession.VALUE_KEY_USER_TIMEZONE, USER_ZONE));
    }
 
    /*******************************************************************************

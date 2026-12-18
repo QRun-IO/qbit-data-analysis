@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -48,19 +53,31 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/*******************************************************************************
+ ** Exercise saved analyses with owner and viewer permissions.
+ ******************************************************************************/
 class SavedAnalysesTest extends EngineFixture
 {
+   /*******************************************************************************
+    ** Choose the viewing user.
+    ******************************************************************************/
    static QSession viewer(String id, int customer)
    {
       return (TestSupport.user(id).withPermissions("data_analysis.saved.read", "data_analysis.saved.insert", "data_analysis.saved.edit", "data_analysis.saved.delete",
          "orders.read", "orders.analyze", "customer.read").withSecurityKeyValue("customer_scope", customer));
    }
 
+   /*******************************************************************************
+    ** Build a saved analysis definition.
+    ******************************************************************************/
    static QRecord definition(String owner, boolean shared, String kind, Map<String, Object> body)
    {
       return (TestSupport.saved(owner, shared).withValue("table_name", "orders").withValue("kind", kind).withValue("definition_json", JsonUtils.toJson(body)));
    }
 
+   /*******************************************************************************
+    ** Limit shared users to reading permitted fields and reserve edits for the owner.
+    ******************************************************************************/
    @Test
    void sharedReadOwnerWriteAndFieldReduction() throws Exception
    {
@@ -104,6 +121,9 @@ class SavedAnalysesTest extends EngineFixture
       assertThat(new InsertAction().execute(new InsertInput(DataAnalysisTables.SAVED).withRecords(List.of(forged))).getRecords().getFirst().getErrors()).isNotEmpty();
    }
 
+   /*******************************************************************************
+    ** Keep stars personal and repeated changes idempotent.
+    ******************************************************************************/
    @Test
    void starsAreIdempotentAndPersonal() throws Exception
    {
@@ -121,6 +141,9 @@ class SavedAnalysesTest extends EngineFixture
       assertThat(api.list().getFirst().starred()).isFalse();
    }
 
+   /*******************************************************************************
+    ** Return readable errors for malformed definitions and partial edits.
+    ******************************************************************************/
    @Test
    void malformedDefinitionsAndPartialEditsReturnPlainErrors() throws Exception
    {
@@ -138,6 +161,9 @@ class SavedAnalysesTest extends EngineFixture
       assertThat(WatchRecords.get(DataAnalysisTables.SAVED, saved.getValue("id")).getValueString("definition_json")).contains("amount");
    }
 
+   /*******************************************************************************
+    ** Run and export each analysis kind against real tables.
+    ******************************************************************************/
    @Test
    void allKindsRunAndExportRealTables() throws Exception
    {
@@ -175,6 +201,9 @@ class SavedAnalysesTest extends EngineFixture
       assertThatThrownBy(() -> AnalysisExport.format("pdf")).hasMessageContaining("csv or xlsx");
    }
 
+   /*******************************************************************************
+    ** Prevent a missing filter or required field from widening a query.
+    ******************************************************************************/
    @Test
    void unavailableRequiredFieldsAndFiltersNeverBroadenResults() throws Exception
    {
@@ -191,6 +220,9 @@ class SavedAnalysesTest extends EngineFixture
       }
    }
 
+   /*******************************************************************************
+    ** Apply viewer permissions to saved widgets and omit SQL for memory backends.
+    ******************************************************************************/
    @Test
    void savedWidgetUsesViewerAndMemoryHasNoSql() throws Exception
    {

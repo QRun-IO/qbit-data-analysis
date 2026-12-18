@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -28,9 +33,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kingsrook.qbits.dataanalysis.api.DataAnalysisApi;
 import com.kingsrook.qqq.backend.core.instances.AbstractQQQApplication;
+import com.kingsrook.qqq.backend.core.model.metadata.QAuthenticationType;
 import com.kingsrook.qqq.backend.core.model.metadata.QInstance;
 import com.kingsrook.qqq.backend.core.model.metadata.authentication.QAuthenticationMetaData;
-import com.kingsrook.qqq.backend.core.model.metadata.QAuthenticationType;
 import com.kingsrook.qqq.backend.core.model.metadata.code.QCodeReference;
 import com.kingsrook.qqq.backend.core.model.session.QSession;
 import com.kingsrook.qqq.backend.core.modules.authentication.QAuthenticationModuleCustomizerInterface;
@@ -307,6 +312,10 @@ class DataAnalysisApiTest extends EngineFixture
       assertThat(Files.readString(path).replace("\r\n", "\n")).as("OpenAPI changed: regenerate with -Dopenapi.write=true").isEqualTo(yaml.replace("\r\n", "\n"));
       assertThat(UiApiContract.check(yaml, Files.readString(path), null, 1, "-Dopenapi.write=true")).isEmpty();
    }
+
+   /*******************************************************************************
+    ** Exercise the HTTP pivot endpoint.
+    ******************************************************************************/
    @Test
    void pivotHttp() throws Exception
    {
@@ -437,6 +446,9 @@ class DataAnalysisApiTest extends EngineFixture
       }
    }
 
+   /*******************************************************************************
+    ** Preview a watch without writing data or bypassing ownership.
+    ******************************************************************************/
    @Test
    void watchPreviewOverHttpIsReadOnlyAndOwnerLocked() throws Exception
    {
@@ -470,6 +482,9 @@ class DataAnalysisApiTest extends EngineFixture
       assertThat(invoker.invoke(request.withPathParam("id", "invalid")).getStatus()).isEqualTo(400);
    }
 
+   /*******************************************************************************
+    ** Exercise saved analyses and file downloads over HTTP.
+    ******************************************************************************/
    @Test
    void savedOperationsAndFileResponsesOverHttp() throws Exception
    {

@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -27,8 +32,8 @@ import com.kingsrook.qbits.dataanalysis.app.DataAnalysisHome;
 import com.kingsrook.qbits.dataanalysis.model.DataAnalysisTables;
 import com.kingsrook.qbits.dataanalysis.permissions.DataAnalysisPermissions;
 import com.kingsrook.qqq.backend.core.actions.permissions.PermissionsHelper;
-import com.kingsrook.qqq.backend.core.model.actions.AbstractActionInput;
 import com.kingsrook.qqq.backend.core.context.QContext;
+import com.kingsrook.qqq.backend.core.model.actions.AbstractActionInput;
 import com.kingsrook.qqq.backend.core.model.actions.widgets.RenderWidgetInput;
 import com.kingsrook.qqq.backend.core.model.dashboard.widgets.MultiStatisticsData;
 import com.kingsrook.qqq.backend.core.model.dashboard.widgets.TableData;
@@ -37,14 +42,23 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
+/*******************************************************************************
+ ** Verify home widgets under different permissions and data states.
+ ******************************************************************************/
 class DataAnalysisHomeTest
 {
+   /*******************************************************************************
+    ** Clear the test context.
+    ******************************************************************************/
    @AfterEach
    void cleanup()
    {
       QContext.clear();
    }
 
+   /*******************************************************************************
+    ** Render empty and access-denied states in the standard widgets.
+    ******************************************************************************/
    @Test
    void standardWidgetsWithEmptyAndDeniedStates() throws Exception
    {
@@ -76,6 +90,9 @@ class DataAnalysisHomeTest
       assertThat(((TableData) DataAnalysisHome.render(DataAnalysisHome.FIRING, Instant.now())).getNoRowsFoundHTML()).doesNotContain("Unavailable");
    }
 
+   /*******************************************************************************
+    ** Restrict setup to administrators and keep it off the business home.
+    ******************************************************************************/
    @Test
    void setupIsOffTheBusinessHomeAndAdminOnly() throws Exception
    {
@@ -95,6 +112,9 @@ class DataAnalysisHomeTest
       assertThat(PermissionsHelper.hasWidgetPermission(new AbstractActionInput(), DataAnalysisHome.SETUP)).isFalse();
    }
 
+   /*******************************************************************************
+    ** Hide inaccessible widgets from saved-analysis readers.
+    ******************************************************************************/
    @Test
    void savedReadOnlyUserGetsNoLockedShells() throws Exception
    {
@@ -111,6 +131,9 @@ class DataAnalysisHomeTest
       assertThat(groups).extracting(g -> g.getHeader()).containsExactly("Saved analyses");
    }
 
+   /*******************************************************************************
+    ** Check counts, links and date boundaries.
+    ******************************************************************************/
    @Test
    void countsRowsLinksAndDateBoundaries() throws Exception
    {
@@ -140,6 +163,9 @@ class DataAnalysisHomeTest
       assertThat(recent.getLinkURL()).isEqualTo(instance.getTablePath(DataAnalysisTables.RUN));
    }
 
+   /*******************************************************************************
+    ** Run a home widget in the current session.
+    ******************************************************************************/
    private static void run(String user, Instant started) throws Exception
    {
       TestSupport.insert(DataAnalysisTables.RUN, new QRecord().withValue("table_name", "orders").withValue("operation", "COLUMN_PROFILE")

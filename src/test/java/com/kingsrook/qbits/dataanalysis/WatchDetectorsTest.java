@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -40,6 +45,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  *******************************************************************************/
 class WatchDetectorsTest
 {
+   /*******************************************************************************
+    ** Build the detector definition.
+    ******************************************************************************/
    static QRecord definition(String detector, String metric, String parameters)
    {
       return (new QRecord().withValue("table_name", "orders").withValue("owner_user_id", "alice").withValue("detector", detector)
@@ -47,11 +55,17 @@ class WatchDetectorsTest
          .withValue("date_field", "created").withValue("bucket", "DAY").withValue("severity", "WARNING").withValue("enabled", true));
    }
 
+   /*******************************************************************************
+    ** Parse the test definition.
+    ******************************************************************************/
    private WatchDefinition parsed(String detector, String metric, String parameters) throws Exception
    {
       return (WatchDefinition.parse(definition(detector, metric, parameters)));
    }
 
+   /*******************************************************************************
+    ** Build a series of observations.
+    ******************************************************************************/
    private List<WatchBucket> series(Double... values)
    {
       List<WatchBucket> result = new ArrayList<>();
@@ -62,6 +76,9 @@ class WatchDetectorsTest
       return (result);
    }
 
+   /*******************************************************************************
+    ** Check direction and strict threshold comparisons for robust z-scores.
+    ******************************************************************************/
    @Test
    void robustZScoreHasDirectionAndStrictThreshold() throws Exception
    {
@@ -79,6 +96,9 @@ class WatchDetectorsTest
       assertThat(WatchDetectors.evaluate(exact, series(9.0, 10.0, 11.0, 11.0), "Orders").firing()).isFalse();
    }
 
+   /*******************************************************************************
+    ** Use relative change for zero dispersion and handle nonpositive baselines.
+    ******************************************************************************/
    @Test
    void zeroMadUsesRelativeChangeAndHandlesZeroAndNegativeBaselines() throws Exception
    {
@@ -96,6 +116,9 @@ class WatchDetectorsTest
       assertThat(WatchDetectors.evaluate(drop, series(0.0, 0.0, -1.0), "Balance").firing()).isTrue();
    }
 
+   /*******************************************************************************
+    ** Include both range limits and evaluate only the latest value.
+    ******************************************************************************/
    @Test
    void rangeIncludesBothBoundsAndNeedsOnlyLatestValue() throws Exception
    {
@@ -106,6 +129,9 @@ class WatchDetectorsTest
       assertThat(WatchDetectors.evaluate(range, series(21.0), "Amount").firing()).isTrue();
    }
 
+   /*******************************************************************************
+    ** Compare categories with the entire trailing window.
+    ******************************************************************************/
    @Test
    void categoriesCompareWithEntireTrailingWindow() throws Exception
    {
@@ -120,6 +146,9 @@ class WatchDetectorsTest
       assertThat(WatchDetectors.evaluate(definition, values, "Status").firing()).isFalse();
    }
 
+   /*******************************************************************************
+    ** Detect a jump or consecutive increases in the null rate.
+    ******************************************************************************/
    @Test
    void nullRateDetectsDeltaOrConsecutiveRises() throws Exception
    {
@@ -130,6 +159,9 @@ class WatchDetectorsTest
       assertThat(WatchDetectors.evaluate(definition, series(0.1, 0.11, 0.11, 0.12), "Null share").firing()).isFalse();
    }
 
+   /*******************************************************************************
+    ** Prevent short histories from reporting recovery.
+    ******************************************************************************/
    @ParameterizedTest
    @ValueSource(strings = {"SPIKE", "DROP", "NEW_CATEGORY", "NULL_RATE_CREEP"})
    void insufficientHistoryNeverBecomesRecovery(String detector) throws Exception
@@ -142,6 +174,9 @@ class WatchDetectorsTest
       assertThat(result.drill()).isNull();
    }
 
+   /*******************************************************************************
+    ** Keep missing and empty numeric buckets distinct from zero.
+    ******************************************************************************/
    @Test
    void emptyAndMissingNumericBucketsAreNotZero() throws Exception
    {
@@ -151,6 +186,9 @@ class WatchDetectorsTest
       assertThat(WatchDetectors.evaluate(range, series(Double.NaN), "Orders").evaluated()).isFalse();
    }
 
+   /*******************************************************************************
+    ** Reject invalid spike parameters.
+    ******************************************************************************/
    @ParameterizedTest
    @ValueSource(strings = {"[]", "{", "null", "{\"k\":0}", "{\"k\":1001}", "{\"k\":1.5}", "{\"k\":\"14\"}", "{\"threshold\":0}", "{\"threshold\":null}", "{\"relativeChange\":-1}", "{\"delta\":0.1}"})
    void rejectsInvalidSpikeParameters(String json)
@@ -158,6 +196,9 @@ class WatchDetectorsTest
       assertThatThrownBy(() -> parsed("SPIKE", "COUNT", json)).isInstanceOf(QBadRequestException.class);
    }
 
+   /*******************************************************************************
+    ** Validate metric, detector and range combinations.
+    ******************************************************************************/
    @Test
    void validatesMetricDetectorAndRangeCompatibility() throws Exception
    {

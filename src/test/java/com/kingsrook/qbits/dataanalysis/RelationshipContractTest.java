@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -108,7 +113,9 @@ abstract class RelationshipContractTest extends PivotContractTest
       double[] y = {1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6};
       double meanX = java.util.Arrays.stream(x).average().orElseThrow();
       double meanY = java.util.Arrays.stream(y).average().orElseThrow();
-      double xx = 0, yy = 0, xy = 0;
+      double xx = 0;
+      double yy = 0;
+      double xy = 0;
       for(int i = 0; i < x.length; i++)
       {
          xx += Math.pow(x[i] - meanX, 2);

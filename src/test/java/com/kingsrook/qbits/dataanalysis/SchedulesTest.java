@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -55,11 +60,17 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/*******************************************************************************
+ ** Exercise scheduled delivery under the permissions of each participant.
+ ******************************************************************************/
 class SchedulesTest extends EngineFixture
 {
    static final Instant NOW = Instant.parse("2026-10-13T12:00:00Z");
    private ScheduleRunner runner;
 
+   /*******************************************************************************
+    ** Capture delivery attempts for assertions.
+    ******************************************************************************/
    public static class Mail implements MessagingProviderInterface
    {
       static final List<SendMessageInput> sent = new ArrayList<>();
@@ -83,6 +94,9 @@ class SchedulesTest extends EngineFixture
       }
    }
 
+   /*******************************************************************************
+    ** Configure a scheduled delivery fixture.
+    ******************************************************************************/
    @BeforeEach
    void deliverySetup() throws Exception
    {
@@ -109,6 +123,9 @@ class SchedulesTest extends EngineFixture
       runner = new ScheduleRunner(config, service);
    }
 
+   /*******************************************************************************
+    ** Build a test schedule.
+    ******************************************************************************/
    QRecord schedule(String kind, Map<String, Object> definition, String format) throws Exception
    {
       var saved = TestSupport.insert(DataAnalysisTables.SAVED, SavedAnalysesTest.definition("alice", false, kind, definition).withValue("name", "<Orders>"));
@@ -119,6 +136,9 @@ class SchedulesTest extends EngineFixture
       return (schedule);
    }
 
+   /*******************************************************************************
+    ** Cover weekly, monthly, daylight saving and cron boundaries.
+    ******************************************************************************/
    @Test
    void calendarWeeklyMonthlyDstAndCron() throws Exception
    {
@@ -142,6 +162,9 @@ class SchedulesTest extends EngineFixture
       assertThatThrownBy(() -> ScheduleTiming.next(row, NOW)).hasMessageContaining("Invalid schedule");
    }
 
+   /*******************************************************************************
+    ** Run as the owner and check each attachment recipient again.
+    ******************************************************************************/
    @Test
    void dueRunsAsOwnerAndRecipientRowsAreRecheckedWithAttachments() throws Exception
    {
@@ -184,6 +207,9 @@ class SchedulesTest extends EngineFixture
       assertThat(Mail.sent).hasSize(2);
    }
 
+   /*******************************************************************************
+    ** Surface provider failures and missing owners as alerts.
+    ******************************************************************************/
    @Test
    void providerFailureAndMissingOwnerRaiseVisibleAlerts() throws Exception
    {
@@ -196,6 +222,9 @@ class SchedulesTest extends EngineFixture
       assertThat(runner.sendNow(schedule.getValue("id"), NOW)).contains("User session unavailable");
    }
 
+   /*******************************************************************************
+    ** Check spreadsheet field restrictions and manual review results.
+    ******************************************************************************/
    @Test
    void xlsxDeliveryFieldDenialAndManualReviewResults() throws Exception
    {
@@ -224,6 +253,9 @@ class SchedulesTest extends EngineFixture
       assertThatThrownBy(() -> runner.sendNow(schedule.getValue("id"), NOW)).isInstanceOf(QException.class);
    }
 
+   /*******************************************************************************
+    ** Require full recipient access and omit attachments for HTML.
+    ******************************************************************************/
    @Test
    void recipientMustHaveFullFieldAccessAndHtmlFormatHasNoAttachment() throws Exception
    {
@@ -240,6 +272,9 @@ class SchedulesTest extends EngineFixture
       assertThat(output.getValue("count")).isNotNull();
    }
 
+   /*******************************************************************************
+    ** Reject unsupported SMTP attachments before sending.
+    ******************************************************************************/
    @Test
    void stockSmtpAttachmentLimitationFailsBeforeSending() throws Exception
    {
